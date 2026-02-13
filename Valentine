@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Will You Be My Valentine?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(120deg, #ff758c, #ff7eb3);
+  color: white;
+  text-align: center;
+  overflow: hidden;
+}
+
+.page {
+  display: none;
+  min-height: 100vh;
+  padding: 30px;
+  box-sizing: border-box;
+}
+
+.page.active {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+button {
+  padding: 12px 22px;
+  margin: 10px;
+  font-size: 18px;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+}
+
+#yesBtn { background: #ff4d6d; color: white; }
+#noBtn { background: #333; color: white; }
+
+input {
+  padding: 10px;
+  border-radius: 20px;
+  border: none;
+  text-align: center;
+}
+
+.typing {
+  max-width: 600px;
+  font-size: 18px;
+}
+
+.card {
+  background: rgba(255,255,255,0.15);
+  padding: 20px;
+  border-radius: 20px;
+  max-width: 650px;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px,1fr));
+  gap: 10px;
+}
+
+.gallery img {
+  width: 100%;
+  border-radius: 15px;
+}
+
+.heart {
+  position: fixed;
+  bottom: -20px;
+  font-size: 20px;
+  animation: float 6s linear infinite;
+}
+
+@keyframes float {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-110vh); opacity: 0; }
+}
+</style>
+</head>
+
+<body onclick="startMusic()">
+
+<audio id="bgm" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<!-- PAGE 0 -->
+<div class="page active" id="page0">
+  <h1>Hi 💖</h1>
+  <p>Tap anywhere to begin.</p>
+  <input id="nameInput" placeholder="Your name">
+  <button onclick="saveName()">Continue</button>
+</div>
+
+<!-- PAGE 1 -->
+<div class="page" id="page1">
+  <div class="typing" id="typing"></div>
+  <button onclick="next()">Continue</button>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="page2">
+  <h1>Will you be my Valentine, <span class="name"></span>? 💘</h1>
+  <button id="yesBtn" onclick="yes()">Yes 💖</button>
+  <button id="noBtn" onclick="no()">No 🙂</button>
+  <p id="noText"></p>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="page3">
+  <div class="card">
+    <h2>Our Beautiful Memories ✨</h2>
+    <div class="gallery">
+      <img src="img1.jpg">
+      <img src="img2.jpg">
+      <img src="img3.jpg">
+    </div>
+  </div>
+  <button onclick="next()">Next</button>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page" id="page4">
+  <h2>Open My Letter 💌</h2>
+  <input id="pass" placeholder="Password">
+  <button onclick="unlock()">Open</button>
+  <div id="letter" class="card" style="display:none">
+    <p>
+      I calculated the risks.<br><br>
+      I knew what I was doing.<br><br>
+      And even then…<br>
+      I chose you.<br><br>
+      Happy Valentine’s Day, <span class="name"></span> 💖
+    </p>
+  </div>
+</div>
+
+<!-- PAGE 5 -->
+<div class="page" id="page5">
+  <h1>You chose correctly 😌</h1>
+  <p>I love you, <span class="name"></span> 💘</p>
+</div>
+
+<script>
+let page = 0;
+let tries = 0;
+let musicStarted = false;
+
+const message =
+"I don’t open my heart easily. "+
+"But somehow… you made me want to.";
+
+function startMusic() {
+  if (!musicStarted) {
+    document.getElementById("bgm").play();
+    musicStarted = true;
+  }
+}
+
+function saveName() {
+  localStorage.setItem("valName", document.getElementById("nameInput").value || "love");
+  setName();
+  next();
+  typeText();
+}
+
+function setName() {
+  document.querySelectorAll(".name").forEach(e =>
+    e.innerText = localStorage.getItem("valName"));
+}
+
+function next() {
+  document.getElementById("page"+page).classList.remove("active");
+  page++;
+  document.getElementById("page"+page).classList.add("active");
+}
+
+function typeText() {
+  let i = 0;
+  const el = document.getElementById("typing");
+  el.innerHTML = "";
+  (function type(){
+    if(i < message.length){
+      el.innerHTML += message[i++];
+      setTimeout(type,40);
+    }
+  })();
+}
+
+const noLines = [
+  "Think again.",
+  "That answer was expected… but wrong.",
+  "You already know the ending.",
+  "Stop resisting."
+];
+
+function no() {
+  tries++;
+  document.getElementById("noText").innerText = noLines[tries % noLines.length];
+  document.getElementById("noBtn").style.transform = `scale(${1 - tries*0.1})`;
+  document.getElementById("yesBtn").style.transform = `scale(${1 + tries*0.1})`;
+}
+
+function yes() { next(); }
+
+function unlock() {
+  if(document.getElementById("pass").value === "feb14"){
+    document.getElementById("letter").style.display="block";
+  } else alert("Wrong password 😌");
+}
+
+// hearts
+setInterval(()=>{
+  const h=document.createElement("div");
+  h.className="heart";
+  h.innerText="💖";
+  h.style.left=Math.random()*100+"vw";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+},300);
+
+setName();
+</script>
+</body>
+</html>
